@@ -3,6 +3,18 @@
 Django application for administrator setup, teacher score/attendance entry and
 students viewing their own records. SQLite is the selected local database.
 
+## Walk through a record correction
+
+Use fictional records and separate accounts for the teacher, administrator and student. This exercise covers the distinction between changing a score and reviewing that change.
+
+1. Assign the teacher to a course with an enrolled student. Enter an initial score as that teacher.
+2. Correct the score and provide a reason. Check the student’s record to see the revised value.
+3. Open **Record changes** as an administrator. Compare the before and after values and the teacher’s reason.
+4. Revoke the correction with a review reason. If nobody has edited the record again, check that the earlier score is restored.
+5. Repeat with a subsequent teacher edit. The review should preserve the newer value when the earlier correction conflicts with it.
+
+The correction models and review logic live in [correction_models.py](academics/correction_models.py) and [corrections.py](academics/corrections.py). See [academic tests](tests/academics/) for the corresponding application checks.
+
 ## Local setup (PowerShell)
 
 Use Python 3.12 or newer. From the directory containing `manage.py`:
@@ -70,7 +82,7 @@ for atomic account/profile creation in code. Resolve conflicting profiles before
 
 ## Workflows and sample data
 
-For a populated dashboard, import the [fictional SQL dataset](data/README.md) with
+For a populated dashboard, import the [fictional SQL dataset](data/sample-data.sqlite.sql) with
 `python manage.py load_sample_sql` after migrations. It adds 24 students, three
 courses and linked scores/attendance, without preset passwords or changing existing records.
 Administrator dashboards have direct setup links; teacher dashboards show assigned
@@ -99,9 +111,7 @@ to run with debug off. Use a disposable development database, never production.
 
 ## Tests and project structure
 
-The frontend follows the supplied Stitch Academic Record Workspace design. See
-[the design integration](DESIGN.md) for the shared shell, local assets, responsive
-navigation and the boundary between working features and mockup-only content.
+The frontend adapts the supplied Stitch Academic Record Workspace design. Shared templates live in [templates](templates/) and local assets in [static](static/).
 Teaching assignments and scoped rosters are at `/academics/assignments/`; the
 administrator course catalog is at `/academics/catalog/`, and permission-aware
 setup links are at `/accounts/setup/`.
@@ -139,8 +149,7 @@ attribution is not a complete revision history.
 
 Follow [deployment notes](docs/deployment.md) and [backup/restore steps](docs/operations.md).
 Production settings have been checked locally; no live server has been deployed.
-See [the handover](docs/handover.md) and [release verification](docs/release-verification.md)
-for acceptance evidence, the role demonstration and the historical credential finding.
+Review the [test suite](tests/) and [operations guide](docs/operations.md) before preparing a release.
 
 To create a portable source archive without secrets or installed environments:
 
@@ -197,4 +206,3 @@ Assigned teachers enter original scores and, for scores below that rule's thresh
 Only assigned teachers can enter scores and attendance. Changing submitted records requires a reason. Changes apply immediately and appear in the administrator's **Record changes** inbox with the teacher, reason, and before/after values. Administrators can accept changes or revoke them with a review reason. Revocation restores the previous values only when no later edit conflicts; conflicting records remain untouched.
 
 Administrators manage teaching assignments and grading rules and can read academic records, but cannot directly enter scores or attendance, including through Django admin. Apply migrations with `python manage.py migrate` when updating another installation.
-
